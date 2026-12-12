@@ -30,6 +30,7 @@ svg{display:block}
 .screen{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:#fff;isolation:isolate;clip-path:inset(0 round 38px)}   /* clip-path makes the screen a backdrop root: the blurs no longer sample the black bezel behind the rounded corners */
 @media (max-width:700px),(max-height:700px) and (max-width:900px){
   body{background:#fff}
+  html.chat-bg,html.chat-bg body{background:#9AE6DB}   /* 1.15.2: page colour behind a phone browser's bottom strip while the chat is open (average of the chat gradient's bottom row) */
   .stage{display:block;height:100lvh}   /* 1.15.1: large viewport, so the frame runs behind a phone browser's floating toolbar; same as 100dvh where there is no toolbar (claude.ai, desktop, home screen) */
   .homebar{display:none}
   .topnav{padding-top:calc(env(safe-area-inset-top) + 32px);height:auto}
@@ -1023,6 +1024,7 @@ svg{display:block}
     scroll.innerHTML = ""; qr.classList.remove("show"); reset.classList.remove("show");
     layer.classList.toggle("hp", hp);
     layer.classList.add("xform-pre","xform","open"); void layer.offsetWidth;
+    document.documentElement.classList.add("chat-bg");
     let el = null;
     if (pill){ el = bubble("Understand my bill."); el.style.transition = "none"; el.style.transform = "none"; scroll.appendChild(el); }
     if (hp) home.classList.add("grow");
@@ -1087,6 +1089,7 @@ svg{display:block}
     const g = hp ? null : ghostInput(chat, dest); g && g.classList.add("to");
     if (!hp) chat.style.opacity = 0;
     layer.classList.add("xform"); layer.classList.remove("open");
+    document.documentElement.classList.remove("chat-bg");
     home.classList.remove("leaving");
     $("pillBill").style.visibility = "";
     g && void g.offsetWidth;
