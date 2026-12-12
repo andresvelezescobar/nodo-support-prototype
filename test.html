@@ -30,7 +30,8 @@ svg{display:block}
 .screen{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:#fff;isolation:isolate;clip-path:inset(0 round 38px)}   /* clip-path makes the screen a backdrop root: the blurs no longer sample the black bezel behind the rounded corners */
 @media (max-width:700px),(max-height:700px) and (max-width:900px){
   body{background:#fff}
-  html.chat-bg,html.chat-bg body{background:#9AE6DB}   /* 1.15.2: page colour behind a phone browser's bottom strip while the chat is open (average of the chat gradient's bottom row) */
+  html.bar-bg,html.bar-bg body{background:#C4F0D8}     /* 1.15.3: page colour behind a phone browser's bottom strip at the page end (bottom of the full-width bar's gradient, measured) */
+  html.chat-bg,html.chat-bg body{background:#9AE6DB}   /* 1.15.2: same while the chat is open (average of the chat gradient's bottom row); wins over bar-bg */
   .stage{display:block;height:100lvh}   /* 1.15.1: large viewport, so the frame runs behind a phone browser's floating toolbar; same as 100dvh where there is no toolbar (claude.ai, desktop, home screen) */
   .homebar{display:none}
   .topnav{padding-top:calc(env(safe-area-inset-top) + 32px);height:auto}
@@ -1024,7 +1025,6 @@ svg{display:block}
     scroll.innerHTML = ""; qr.classList.remove("show"); reset.classList.remove("show");
     layer.classList.toggle("hp", hp);
     layer.classList.add("xform-pre","xform","open"); void layer.offsetWidth;
-    document.documentElement.classList.add("chat-bg");
     let el = null;
     if (pill){ el = bubble("Understand my bill."); el.style.transition = "none"; el.style.transform = "none"; scroll.appendChild(el); }
     if (hp) home.classList.add("grow");
@@ -1077,6 +1077,7 @@ svg{display:block}
       const name = el.querySelector(".name"); name.style.opacity = 0; void name.offsetWidth;
       name.style.transition = `opacity ${T.enter}ms cubic-bezier(.2,0,0,1)`; name.style.opacity = 1; }
     layer.classList.remove("xform");
+    document.documentElement.classList.add("chat-bg");   // 1.15.3: strip colour switches at the hand-off, once the chat covers the screen
     start(m, {opened: !!pill});
   }
   // The way back mirrors it: the conversation fades, the input travels home, the hero shrinks, the page rises back.
@@ -1089,7 +1090,6 @@ svg{display:block}
     const g = hp ? null : ghostInput(chat, dest); g && g.classList.add("to");
     if (!hp) chat.style.opacity = 0;
     layer.classList.add("xform"); layer.classList.remove("open");
-    document.documentElement.classList.remove("chat-bg");
     home.classList.remove("leaving");
     $("pillBill").style.visibility = "";
     g && void g.offsetWidth;
@@ -1130,6 +1130,7 @@ svg{display:block}
     camAnim = null; home.classList.remove("grow"); layer.classList.remove("hp");
     cam.style.opacity = "";
     chat.style.opacity = ""; chat.style.boxShadow = ""; layer.classList.remove("xform");
+    document.documentElement.classList.remove("chat-bg");   // 1.15.3: back to the homepage colour once the homepage is fully back
     onHomeScroll();
     scroll.innerHTML = ""; qr.classList.remove("show"); reset.classList.remove("show"); chat.classList.remove("hint","ready");
     txt.textContent = "Type or talk"; txt.classList.remove("typed");
@@ -1211,6 +1212,7 @@ svg{display:block}
   dock.addEventListener("dragstart", e => e.preventDefault());
   dock.addEventListener("contextmenu", e => { if (drag || eatClick) e.preventDefault(); });
   dock.addEventListener("click", e => { if (eatClick){ eatClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  const barTint = {want: false, t: 0};
   function onHomeScroll(){
     if (home.classList.contains("leaving")) return;
     const hs = $("heroSearch").getBoundingClientRect(), hr = home.getBoundingClientRect();
@@ -1218,6 +1220,8 @@ svg{display:block}
     const atEnd = home.scrollTop + home.clientHeight >= home.scrollHeight - 120;
     const wasPill = dock.classList.contains("show") && !dock.classList.contains("bar");
     dock.classList.toggle("show", past || atEnd); dock.classList.toggle("bar", atEnd); dockBg.classList.toggle("show", atEnd);
+    if (atEnd !== barTint.want){ barTint.want = atEnd; clearTimeout(barTint.t);   // 1.15.3: strip colour follows the bar's gradient, switching once its fade (350 ms) is done
+      barTint.t = setTimeout(() => document.documentElement.classList.toggle("bar-bg", barTint.want), RM.matches ? 0 : 350); }
     const isPill = (past || atEnd) && !atEnd;
     if (atEnd){ endDrag(false); dockHome(450); homeOnHide = false; }                // page end: back home with the full-width bar (450 ms, same clock)
     if (!(past || atEnd) && homeOnHide){ homeOnHide = false; const h = () => { if (!dock.classList.contains("show")) { dAnim && dAnim.cancel(); dAnim = null; setOff(0, 0); } };
